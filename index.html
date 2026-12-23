@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Roblox RNG Simulator - Ultimate Edition</title>
+    <style>
+        :root {
+            --bg-color: #090a16;
+            --panel-bg: rgba(18, 20, 32, 0.75);
+            --border-color: rgba(255, 255, 255, 0.08);
+            --text-main: #ffffff;
+            --text-sub: #94a3b8;
+            --accent-gold: #f59e0b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            user-select: none;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            height: 100vh;
+            display: flex;
+            overflow: hidden;
+            position: relative;
+            transition: background 0.5s ease;
+        }
+
+        .bg-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: radial-gradient(circle at 50% 30%, #1e1b4b 0%, #0f111a 60%, #050508 100%);
+            z-index: -2;
+            transition: background 0.8s ease;
+        }
+
+        .ambient-glow {
+            position: absolute;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(147, 51, 234, 0.15) 0%, rgba(56, 189, 248, 0.05) 50%, transparent 70%);
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: -1;
+            pointer-events: none;
+            animation: pulseGlow 8s ease-in-out infinite alternate;
+        }
+
+        body.matrix-active-theme {
+            background-color: #000904 !important;
+        }
+        body.matrix-active-theme .bg-canvas {
+            background: radial-gradient(circle at 50% 30%, #022c14 0%, #011407 60%, #000502 100%) !important;
+        }
+        body.matrix-active-theme .ambient-glow {
+            background: radial-gradient(circle, rgba(34, 197, 94, 0.4) 0%, rgba(16, 185, 129, 0.15) 50%, transparent 70%) !important;
+        }
+        body.matrix-active-theme .sidebar {
+            background: rgba(2, 22, 10, 0.92) !important;
+            border-color: rgba(34, 197, 94, 0.7) !important;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.9), inset 0 0 30px rgba(34, 197, 94, 0.3) !important;
+        }
+        body.matrix-active-theme .main-viewport {
+            background: rgba(2, 18, 8, 0.92) !important;
+            border-color: rgba(34, 197, 94, 0.7) !important;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.9), inset 0 0 40px rgba(34, 197, 94, 0.35) !important;
+        }
+
+        @keyframes pulseGlow {
+            0% { transform: translate(-50%, -50%) scale(0.9); opacity: 0.7; }
+            100% { transform: translate(-50%, -50%) scale(1.2); opacity: 1; }
+        }
+
+        .welcome-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            background: rgba(5, 6, 12, 0.88);
+            backdrop-filter: blur(16px);
+            display: flex; align-items: center; justify-content: center;
+            z-index: 200;
+            transition: opacity 0.4s ease, visibility 0.4s ease;
+        }
+        .welcome-overlay.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+
+        .welcome-card {
+            background: linear-gradient(135deg, rgba(25, 28, 48, 0.95), rgba(12, 14, 22, 0.98));
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            width: 90%; max-width: 480px; padding: 40px 30px; border-radius: 24px;
+            display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+            text-align: center; box-shadow: 0 25px 60px rgba(0, 0, 0, 0.8); height: 320px;
+        }
+
+        .welcome-title {
+            font-size: 28px; font-weight: 800;
+            background: linear-gradient(135deg, #38bdf8, #a855f7);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        .welcome-subtitle { font-size: 14px; color: var(--text-sub); }
+
+        .play-btn {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white; border: none; width: 100%; padding: 16px;
+            font-size: 18px; font-weight: 700; border-radius: 12px; cursor: pointer;
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.4);
+        }
+
+        .game-container { display: flex; width: 100vw; height: 100vh; padding: 20px; gap: 20px; z-index: 1; }
+
+        .sidebar {
+            width: 320px; background: var(--panel-bg); border: 1px solid var(--border-color);
+            border-radius: 16px; backdrop-filter: blur(16px); display: flex; flex-direction: column;
+            padding: 20px; gap: 15px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            transition: all 0.5s ease;
+        }
+
+        .main-viewport {
+            flex: 1; background: var(--panel-bg); border: 1px solid var(--border-color);
+            border-radius: 16px; backdrop-filter: blur(16px); display: flex; flex-direction: column;
+            align-items: center; justify-content: space-between; padding: 30px; position: relative;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); overflow: hidden; transition: all 0.5s ease;
+        }
+
+        .viewport-header { width: 100%; display: flex; justify-content: space-between; align-items: center; }
+
+        .settings-btn {
+            background: rgba(56, 189, 248, 0.1); border: 1px solid rgba(56, 189, 248, 0.3);
+            color: #38bdf8; padding: 8px 14px; font-size: 14px; font-weight: 700; border-radius: 8px; cursor: pointer;
+        }
+
+        h1, h2 { font-weight: 700; letter-spacing: 0.5px; }
+
+        .stats-box { display: flex; flex-direction: column; gap: 8px; }
+        .stat-row {
+            display: flex; justify-content: space-between; background: rgba(255, 255, 255, 0.02);
+            padding: 8px 12px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.04); font-size: 13px;
+        }
+        .stat-value { font-weight: bold; color: #38bdf8; }
+        .stat-value.currency { color: var(--accent-gold); }
+
+        .inventory-section { flex: 1; display: flex; flex-direction: column; gap: 6px; overflow-y: auto; padding-right: 4px; }
+        .item-row {
+            display: flex; justify-content: space-between; align-items: center;
+            background: rgba(0, 0, 0, 0.25); padding: 8px 12px; border-radius: 8px; font-size: 13px; border-left: 4px solid #64748b;
+        }
+
+        /* --- Matrix Cutscene: Spread Falling Number Strips & Dark Star Core --- */
+        #fullscreen-cutscene-layer {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            z-index: 999; pointer-events: none; display: none; align-items: center; justify-content: center;
+            overflow: hidden;
+        }
+
+        .cs-matrix-cinematic {
+            position: absolute; width: 100%; height: 100%; background: #000502;
+            opacity: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+            font-family: 'Courier New', Courier, monospace; overflow: hidden; text-align: center;
+            transition: opacity 0.5s ease;
+        }
+
+        .matrix-digital-rain-container {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            overflow: hidden; pointer-events: none; z-index: 1;
+        }
+
+        .matrix-rain-column {
+            position: absolute; top: -120px;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 20px; font-weight: bold; color: #16a34a;
+            writing-mode: vertical-rl; text-orientation: upright;
+            white-space: nowrap; opacity: 0.75;
+            animation: fallColumn linear infinite;
+            text-shadow: 0 0 8px #22c55e;
+        }
+        @keyframes fallColumn {
+            0% { transform: translateY(-120vh); }
+            100% { transform: translateY(130vh); }
+        }
+
+        .matrix-dark-star {
+            position: relative; z-index: 10; width: 140px; height: 140px;
+            background: radial-gradient(circle, #22c55e 0%, #064e3b 60%, #022c14 100%);
+            clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+            box-shadow: 0 0 70px #16a34a, 0 0 140px #052e16;
+            animation: spinMatrixStar 3s linear infinite, pulseStarSize 1s ease-in-out infinite alternate;
+        }
+        @keyframes spinMatrixStar {
+            from { transform: rotate(0deg) scale(1); }
+            to { transform: rotate(360deg) scale(1.15); }
+        }
+        @keyframes pulseStarSize {
+            0% { filter: brightness(100%); }
+            100% { filter: brightness(160%); }
+        }
+
+        /* Rig & Aura Viewport Elements */
+        .rig-container {
+            position: relative; width: 260px; height: 380px;
+            display: flex; align-items: center; justify-content: center; margin: auto;
+        }
+
+        .aura-effect {
+            position: absolute; width: 220px; height: 220px; border-radius: 50%;
+            pointer-events: none; transition: all 0.4s ease; z-index: 1; opacity: 0; transform: scale(0.2);
+        }
+        .aura-effect.active { opacity: 1; transform: scale(1); }
+
+        .aura-common { border: 2px dashed rgba(148, 163, 184, 0.4); box-shadow: 0 0 15px rgba(148, 163, 184, 0.2); animation: spinAura 10s linear infinite; }
+        .aura-uncommon { border: 3px solid rgba(34, 197, 94, 0.6); box-shadow: 0 0 25px rgba(34, 197, 94, 0.4); animation: pulseAura 2s ease-in-out infinite alternate; }
+        .aura-good { background: radial-gradient(circle, rgba(56, 189, 248, 0.2) 0%, transparent 70%); border: 2px solid #38bdf8; box-shadow: 0 0 35px rgba(56, 189, 248, 0.6); }
+        .aura-rare { background: conic-gradient(from 0deg, rgba(168, 85, 247, 0.4), transparent, rgba(168, 85, 247, 0.4)); border-radius: 40%; animation: spinAura 6s linear infinite; }
+        .aura-epic { border: 4px double #ec4899; box-shadow: 0 0 60px rgba(236, 72, 153, 0.8); animation: pulseAura 1.5s ease-in-out infinite alternate; }
+        .aura-legendary { background: radial-gradient(circle, rgba(234, 179, 8, 0.4) 0%, transparent 80%); border: 3px solid #eab308; box-shadow: 0 0 80px rgba(234, 179, 8, 0.9); animation: spinAura 12s linear infinite reverse; }
+        .aura-mythic { background: radial-gradient(circle, rgba(239, 68, 68, 0.5) 0%, transparent 70%); border: 4px dashed #ef4444; box-shadow: 0 0 100px rgba(239, 68, 68, 1); animation: pulseAura 1s ease-in-out infinite alternate; }
+        .aura-transcendent { background: radial-gradient(circle, rgba(6, 182, 212, 0.6) 0%, transparent 80%); border: 3px solid #06b6d4; box-shadow: 0 0 120px rgba(6, 182, 212, 1); animation: spinAura 4s linear infinite; }
+        .aura-celestial { background: radial-gradient(circle, rgba(139, 92, 246, 0.6) 0%, transparent 85%); border: 4px solid #8b5cf6; box-shadow: 0 0 140px rgba(139, 92, 246, 1); animation: pulseAura 2s ease-in-out infinite alternate; }
+        .aura-ethereal { background: conic-gradient(from 0deg, rgba(16, 185, 129, 0.6), rgba(52, 211, 153, 0.2), rgba(16, 185, 129, 0.6)); border-radius: 35%; box-shadow: 0 0 160px rgba(16, 185, 129, 1); animation: spinAura 5s linear infinite; }
+        .aura-sol { background: radial-gradient(circle, rgba(249, 115, 22, 0.8) 0%, transparent 80%); border: 5px solid #f97316; box-shadow: 0 0 180px rgba(249, 115, 22, 1); animation: pulseAura 0.8s ease-in-out infinite alternate; }
+        
+        .aura-matrix {
+            background: radial-gradient(circle, rgba(34, 197, 94, 0.9) 0%, rgba(16, 185, 129, 0.4) 50%, transparent 85%);
+            border: 4px solid #22c55e;
+            box-shadow: 0 0 250px rgba(34, 197, 94, 1), inset 0 0 120px rgba(255, 255, 255, 1);
+            animation: spinAura 6s linear infinite, matrixPulse 1s ease-in-out infinite alternate;
+        }
+        @keyframes spinAura { from { transform: rotate(0deg) scale(1); } to { transform: rotate(360deg) scale(1); } }
+        @keyframes pulseAura { 0% { transform: scale(0.95); opacity: 0.7; } 100% { transform: scale(1.1); opacity: 1; } }
+        @keyframes matrixPulse { 0% { filter: brightness(1); } 100% { filter: brightness(1.6); } }
+
+        /* Roblox Rig CSS Art */
+        .roblox-rig { position: relative; width: 120px; height: 220px; z-index: 2; animation: floatRig 3s ease-in-out infinite; }
+        @keyframes floatRig { 0%, 100% { transform: translateY(0px) rotate(0deg); } 50% { transform: translateY(-10px) rotate(1deg); } }
+
+        .roblox-head { position: absolute; top: 0; left: 35px; width: 50px; height: 50px; background: #facc15; border: 3px solid #1e293b; border-radius: 6px; }
+        .roblox-torso { position: absolute; top: 54px; left: 20px; width: 80px; height: 90px; background: #3b82f6; border: 3px solid #1e293b; border-radius: 8px; }
+        .roblox-arm { position: absolute; top: 54px; width: 30px; height: 85px; background: #3b82f6; border: 3px solid #1e293b; border-radius: 6px; }
+        .roblox-arm.left { left: -14px; transform-origin: top center; }
+        .roblox-arm.right { right: -14px; transform-origin: top center; }
+        .roblox-leg { position: absolute; top: 147px; width: 36px; height: 80px; background: #1e3a8a; border: 3px solid #1e293b; border-radius: 6px; }
+        .roblox-leg.left { left: 20px; }
+        .roblox-leg.right { right: 20px; }
+
+        .result-display { text-align: center; height: 80px; display: flex; flex-direction: column; justify-content: center; gap: 4px; }
+        #roll-name { font-size: 28px; font-weight: 800; text-shadow: 0 2px 10px rgba(0,0,0,0.5); }
+        #roll-chance { font-size: 14px; color: var(--text-sub); }
+
+        .controls { display: flex; gap: 12px; width: 100%; max-width: 700px; }
+        .btn { flex: 1; padding: 16px; font-size: 14px; font-weight: 700; border: none; border-radius: 12px; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.3); }
+        .btn:active { transform: scale(0.97); }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        .btn-roll { background: linear-gradient(135deg, #38bdf8, #0284c7); color: white; }
+        .btn-auto { background: linear-gradient(135deg, #a855f7, #7e22ce); color: white; }
+        .btn-auto.active { background: linear-gradient(135deg, #ef4444, #b91c1c); }
+        .btn-shop { background: linear-gradient(135deg, #f59e0b, #d97706); color: white; }
+        .btn-rebirth-menu { background: linear-gradient(135deg, #ec4899, #be185d); color: white; }
+
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            background: rgba(0, 0, 0, 0.7); backdrop-filter: blur(5px);
+            display: flex; align-items: center; justify-content: center; z-index: 100; opacity: 0; pointer-events: none; transition: opacity 0.3s ease;
+        }
+        .modal-overlay.open { opacity: 1; pointer-events: auto; }
+        .modal-content {
+            background: #181b2e; border: 1px solid rgba(255, 255, 255, 0.15); width: 480px; max-height: 80vh;
+            border-radius: 16px; padding: 25px; display: flex; flex-direction: column; gap: 15px; box-shadow: 0 10px 40px rgba(0,0,0,0.6); overflow-y: auto;
+        }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; }
+        .close-btn { background: none; border: none; color: var(--text-sub); font-size: 20px; cursor: pointer; }
+        .shop-items-list { display: flex; flex-direction: column; gap: 12px; }
+        .shop-card { display: flex; justify-content: space-between; align-items: center; background: rgba(255, 255, 255, 0.04); padding: 12px 16px; border-radius: 10px; }
+        .buy-btn { background: #10b981; color: white; border: none; padding: 8px 14px; border-radius: 8px; font-weight: bold; cursor: pointer; }
+        .buy-btn:disabled { background: #475569; cursor: not-allowed; }
+        .modal-action-btn { background: linear-gradient(135deg, #ec4899, #be185d); color: white; border: none; width: 100%; padding: 14px; font-size: 15px; font-weight: 700; border-radius: 10px; cursor: pointer; }
+        .reset-btn { background: linear-gradient(135deg, #ef4444, #b91c1c); color: white; border: none; width: 100%; padding: 12px; font-size: 14px; font-weight: 700; border-radius: 10px; cursor: pointer; }
+    </style>
+</head>
+<body id="game-body">
+
+    <div class="bg-canvas"></div>
+    <div class="ambient-glow"></div>
+
+    <!-- Cinematic Cutscene Container -->
+    <div id="fullscreen-cutscene-layer">
+        <div id="cs-matrix-box" class="cs-matrix-cinematic">
+            <div class="matrix-digital-rain-container" id="matrix-rain-container"></div>
+            <div class="matrix-dark-star"></div>
+        </div>
+    </div>
+
+    <!-- Welcome Menu Screen -->
+    <div class="welcome-overlay" id="welcome-screen">
+        <div class="welcome-card">
+            <div class="welcome-title">Welcome To A Simple Rng Game</div>
+            <div class="welcome-subtitle">Roll auras, unlock powerful effects, and collect rare variants!</div>
+            <button class="play-btn" onclick="startGame()">PLAY GAME</button>
+        </div>
+    </div>
+
+    <div class="game-container" id="game-main-container">
+        
+        <div class="sidebar">
+            <h2>RNG Stats</h2>
+            <div class="stats-box">
+                <div class="stat-row"><span>Rebirth Level</span><span id="stat-rebirth" class="stat-value" style="color: #ec4899;">0</span></div>
+                <div class="stat-row"><span>Total Rolls</span><span id="stat-rolls" class="stat-value">0</span></div>
+                <div class="stat-row"><span>Aurbux Balance</span><span id="stat-aurbux" class="stat-value currency">0 ⏣</span></div>
+                <div class="stat-row"><span>Active Luck Multiplier</span><span id="stat-luck" class="stat-value" style="color: #10b981;">1.0x</span></div>
+                <div class="stat-row"><span>Active Speed Boost</span><span id="stat-speed-status" class="stat-value" style="color: #38bdf8;">Normal (1.0s CD)</span></div>
+                <div class="stat-row"><span>Best Aura</span><span id="stat-best" class="stat-value" style="color: #94a3b8;">None</span></div>
+            </div>
+
+            <h2>Unlocked Auras</h2>
+            <div class="inventory-section" id="inventory-list"></div>
+        </div>
+
+        <div class="main-viewport">
+            <div class="viewport-header">
+                <h2>ROBLOX RNG SIMULATOR</h2>
+                <button class="settings-btn" onclick="toggleSettings(true)">⚙️ Settings</button>
+            </div>
+
+            <div class="rig-container">
+                <div id="aura-effect" class="aura-effect"></div>
+                <div class="roblox-rig">
+                    <div class="roblox-head"></div>
+                    <div class="roblox-torso"></div>
+                    <div class="roblox-arm left"></div>
+                    <div class="roblox-arm right"></div>
+                    <div class="roblox-leg left"></div>
+                    <div class="roblox-leg right"></div>
+                </div>
+            </div>
+
+            <div class="result-display">
+                <div id="roll-name">Ready to Roll!</div>
+                <div id="roll-chance">Click Roll or Auto-Roll to start</div>
+            </div>
+
+            <div class="controls">
+                <button class="btn btn-roll" id="roll-btn" onclick="handleRollClick()">ROLL</button>
+                <button class="btn btn-auto" id="auto-btn" onclick="toggleAutoRoll()">AUTO: OFF</button>
+                <button class="btn btn-shop" onclick="handleShopClick()">POTION SHOP</button>
+                <button class="btn btn-rebirth-menu" onclick="toggleRebirthMenu(true)">REBIRTH</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Potion Shop Modal -->
+    <div class="modal-overlay" id="shop-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>🧪 Alchemist Potion Shop</h2>
+                <button class="close-btn" onclick="toggleShop(false)">✕</button>
+            </div>
+            <div class="shop-items-list" id="shop-items-container"></div>
+        </div>
+    </div>
+
+    <!-- Rebirth Shrine Modal -->
+    <div class="modal-overlay" id="rebirth-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>✨ Rebirth Shrine</h2>
+                <button class="close-btn" onclick="toggleRebirthMenu(false)">✕</button>
+            </div>
+            <div class="stats-box">
+                <div class="stat-row"><span>Current Rebirth Level</span><span id="modal-stat-rebirth" class="stat-value" style="color: #ec4899;">0</span></div>
+                <div class="stat-row"><span>Rolls Required for Next</span><span id="modal-stat-req" class="stat-value" style="color: #f59e0b;">500</span></div>
+            </div>
+            <button class="modal-action-btn" id="modal-rebirth-btn" onclick="executeRebirth()">PERFORM REBIRTH</button>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div class="modal-overlay" id="settings-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>⚙️ Game Settings</h2>
+                <button class="close-btn" onclick="toggleSettings(false)">✕</button>
+            </div>
+            <button class="reset-btn" onclick="resetSaveData()">⚠️ Reset All Progress</button>
+        </div>
+    </div>
+
+    <script>
+        let audioCtx = null;
+        function initAudio() {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+        }
+
+        function playSound(type) {
+            initAudio();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain); gain.connect(audioCtx.destination);
+            if (type === 'tick') {
+                osc.frequency.setValueAtTime(250 + Math.random() * 100, audioCtx.currentTime);
+                gain.gain.setValueAtTime(0.04, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.03);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.03);
+            } else if (type === 'matrix') {
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(100, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(800, audioCtx.currentTime + 3.0);
+                gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 3.0);
+                osc.start(); osc.stop(audioCtx.currentTime + 3.0);
+            }
+        }
+
+        const auras = [
+            { name: "Common", chance: 2, aurbux: 1, color: "#94a3b8", class: "aura-common" },
+            { name: "Uncommon", chance: 10, aurbux: 2, color: "#22c55e", class: "aura-uncommon" },
+            { name: "Good", chance: 50, aurbux: 4, color: "#38bdf8", class: "aura-good" },
+            { name: "Rare", chance: 250, aurbux: 8, color: "#a855f7", class: "aura-rare" },
+            { name: "Epic", chance: 1200, aurbux: 16, color: "#ec4899", class: "aura-epic" },
+            { name: "Legendary", chance: 10000, aurbux: 32, color: "#eab308", class: "aura-legendary" },
+            { name: "Mythic", chance: 75000, aurbux: 64, color: "#ef4444", class: "aura-mythic" },
+            { name: "Transcendent", chance: 500000, aurbux: 128, color: "#06b6d4", class: "aura-transcendent" },
+            { name: "Celestial", chance: 2500000, aurbux: 256, color: "#8b5cf6", class: "aura-celestial" },
+            { name: "Ethereal", chance: 10000000, aurbux: 512, color: "#10b981", class: "aura-ethereal" },
+            { name: "Sol", chance: 50000000, aurbux: 1024, color: "#f97316", class: "aura-sol" },
+            { name: "Matrix", chance: 100000000, aurbux: 2048, color: "#22c55e", class: "aura-matrix" }
+        ];
+
+        let potions = [
+            { id: 0, type: "luck", name: "Lucky Brew (+0.5x Luck)", power: 0.5, cost: 50, owned: 0 },
+            { id: 1, type: "speed", name: "Speed Potion (0.75s CD)", cd: 0.75, durationSec: 180, cost: 50, owned: 0 }
+        ];
+
+        let rebirthLevel = 0, totalRolls = 0, totalAurbux = 0, luckPotionBonus = 0.0;
+        let activeSpeedCd = 1.0, speedTimerMs = 0, activeSpeedPotionName = "Normal";
+        let isAutoRolling = false, isRolling = false, coolDownTimeRemainingMs = 0;
+        let bestRarityIndex = -1, currentDisplayedAuraName = "";
+        const unlockedAuras = {};
+
+        const gameBody = document.getElementById("game-body");
+        const rollNameEl = document.getElementById("roll-name");
+        const rollChanceEl = document.getElementById("roll-chance");
+        const statRebirthEl = document.getElementById("stat-rebirth");
+        const statRollsEl = document.getElementById("stat-rolls");
+        const statAurbuxEl = document.getElementById("stat-aurbux");
+        const statLuckEl = document.getElementById("stat-luck");
+        const statSpeedStatusEl = document.getElementById("stat-speed-status");
+        const statBestEl = document.getElementById("stat-best");
+        const inventoryEl = document.getElementById("inventory-list");
+        const shopItemsContainer = document.getElementById("shop-items-container");
+        const auraEffectEl = document.getElementById("aura-effect");
+        const rollBtn = document.getElementById("roll-btn");
+        const autoBtn = document.getElementById("auto-btn");
+        const welcomeScreen = document.getElementById("welcome-screen");
+
+        auras.forEach((aura, index) => {
+            const row = document.createElement("div");
+            row.className = "item-row";
+            row.style.borderLeftColor = aura.color;
+            row.innerHTML = `<span>${aura.name} (1 in ${aura.chance.toLocaleString()})</span><span id="inv-count-${index}">0</span>`;
+            inventoryEl.appendChild(row);
+        });
+
+        function renderShopItems() {
+            shopItemsContainer.innerHTML = "";
+            potions.forEach(potion => {
+                const card = document.createElement("div");
+                card.className = "shop-card";
+                card.innerHTML = `
+                    <div>
+                        <strong>${potion.name}</strong><br>
+                        <small style="color: var(--text-sub);">Cost: ${potion.cost} ⏣ | Owned: ${potion.owned}</small>
+                    </div>
+                    <button class="buy-btn" onclick="buyPotion(${potion.id})">Buy & Drink</button>
+                `;
+                shopItemsContainer.appendChild(card);
+            });
+        }
+        renderShopItems();
+
+        function buyPotion(id) {
+            const pot = potions.find(p => p.id === id);
+            if (totalAurbux >= pot.cost) {
+                totalAurbux -= pot.cost;
+                pot.owned++;
+                updateUIStats();
+                renderShopItems();
+                applyPotionEffect(pot);
+            } else {
+                alert("Not enough Aurbux!");
+            }
+        }
+
+        function applyPotionEffect(pot) {
+            if (pot.type === "luck") {
+                luckPotionBonus += pot.power;
+                alert("Lucky Brew consumed! +0.5x Luck added permanently to your run.");
+            } else if (pot.type === "speed") {
+                activeSpeedCd = pot.cd;
+                speedTimerMs = pot.durationSec * 1000;
+                activeSpeedPotionName = "Speed Active";
+                statSpeedStatusEl.innerText = `Speed Boost (${pot.cd}s CD)`;
+                alert("Speed Potion active! Cooldown reduced for 3 minutes.");
+            }
+        }
+
+        function startGame() {
+            initAudio();
+            welcomeScreen.classList.add("hidden");
+            rollChanceEl.innerText = "Click Roll or Auto-Roll to start";
+        }
+
+        function handleRollClick() { if (!isAutoRolling && !isRolling && coolDownTimeRemainingMs <= 0) startRollProcess(); }
+
+        function startRollProcess() {
+            isRolling = true; rollBtn.disabled = true;
+            totalRolls++; updateUIStats();
+            
+            // 5% chance to trigger Matrix cinematic cutscene for testing, or standard RNG roll
+            const finalResult = Math.random() < 0.05 ? { aura: auras[11], index: 11 } : getRandomAura();
+
+            let counter = 0, maxCycles = 10;
+            const slotInterval = setInterval(() => {
+                playSound('tick');
+                const tempAura = auras[Math.floor(Math.random() * Math.min(auras.length, finalResult.index + 2))];
+                rollNameEl.innerText = tempAura.name;
+                rollNameEl.style.color = tempAura.color;
+                rollChanceEl.innerText = "Rolling...";
+                auraEffectEl.className = "aura-effect active " + tempAura.class;
+                currentDisplayedAuraName = tempAura.name;
+                checkThemeState();
+                counter++;
+                if (counter >= maxCycles) { clearInterval(slotInterval); finalizeRoll(finalResult); }
+            }, 50);
+        }
+
+        function getRandomAura() {
+            let currentLuck = (1.0 + (rebirthLevel * 0.5)) + luckPotionBonus;
+            for (let i = auras.length - 1; i >= 0; i--) {
+                if (i === 11) continue;
+                let adjustedChance = auras[i].chance / currentLuck;
+                if (Math.random() < (1 / adjustedChance)) return { aura: auras[i], index: i };
+            }
+            return { aura: auras[0], index: 0 };
+        }
+
+        function checkThemeState() {
+            if (currentDisplayedAuraName === "Matrix") gameBody.classList.add("matrix-active-theme");
+            else gameBody.classList.remove("matrix-active-theme");
+        }
+
+        function finalizeRoll(result) {
+            const { aura, index } = result;
+            currentDisplayedAuraName = aura.name;
+            checkThemeState();
+
+            rollNameEl.innerText = aura.name;
+            rollNameEl.style.color = aura.color;
+            rollChanceEl.innerText = `1 in ${aura.chance.toLocaleString()} rarity`;
+            totalAurbux += aura.aurbux;
+            statAurbuxEl.innerText = `${totalAurbux.toLocaleString()} ⏣`;
+
+            if (aura.name === "Matrix") {
+                triggerMatrixCinematicCutscene(aura, () => completeRollFinalization(aura, index));
+            } else {
+                auraEffectEl.className = "aura-effect active " + aura.class;
+                completeRollFinalization(aura, index);
+            }
+        }
+
+        // --- Matrix Cinematic with Spread Falling Number Strips & Dark Star Core ---
+        function triggerMatrixCinematicCutscene(aura, callback) {
+            playSound('matrix');
+            const fsLayer = document.getElementById("fullscreen-cutscene-layer");
+            const matrixBox = document.getElementById("cs-matrix-box");
+            const rainContainer = document.getElementById("matrix-rain-container");
+
+            fsLayer.style.display = "flex";
+            matrixBox.style.opacity = "1";
+
+            // Generate spread falling vertical number columns
+            rainContainer.innerHTML = "";
+            const columnCount = 35;
+            for (let i = 0; i < columnCount; i++) {
+                const col = document.createElement("div");
+                col.className = "matrix-rain-column";
+                col.style.left = (i * (100 / columnCount) + (Math.random() * 2)) + "%";
+                col.style.animationDuration = (1.2 + Math.random() * 1.8) + "s";
+                col.style.animationDelay = (Math.random() * 1.5) + "s";
+
+                let stripText = "";
+                const length = 14 + Math.floor(Math.random() * 12);
+                for (let j = 0; j < length; j++) {
+                    stripText += Math.floor(Math.random() * 10) + "\n";
+                }
+                col.innerText = stripText;
+                rainContainer.appendChild(col);
+            }
+
+            setTimeout(() => {
+                matrixBox.style.opacity = "0";
+                fsLayer.style.display = "none";
+                auraEffectEl.className = "aura-effect active " + aura.class;
+                if (callback) callback();
+            }, 4500);
+        }
+
+        function completeRollFinalization(aura, index) {
+            if (!unlockedAuras[index]) unlockedAuras[index] = 0;
+            unlockedAuras[index]++;
+            document.getElementById(`inv-count-${index}`).innerText = unlockedAuras[index];
+
+            if (index > bestRarityIndex || bestRarityIndex === -1) {
+                bestRarityIndex = index;
+                statBestEl.innerText = aura.name;
+                statBestEl.style.color = aura.color;
+            }
+
+            isRolling = false;
+            coolDownTimeRemainingMs = activeSpeedCd * 1000;
+        }
+
+        let lastTime = performance.now();
+        function gameLoop(currentTime) {
+            let dt = currentTime - lastTime;
+            lastTime = currentTime;
+
+            if (speedTimerMs > 0) {
+                speedTimerMs -= dt;
+                if (speedTimerMs <= 0) {
+                    speedTimerMs = 0;
+                    activeSpeedCd = 1.0;
+                    statSpeedStatusEl.innerText = "Normal (1.0s CD)";
+                }
+            }
+
+            if (coolDownTimeRemainingMs > 0) {
+                coolDownTimeRemainingMs -= dt;
+                if (coolDownTimeRemainingMs <= 0) {
+                    coolDownTimeRemainingMs = 0;
+                    if (!isAutoRolling && !isRolling) { rollBtn.disabled = false; rollBtn.innerText = "ROLL"; }
+                } else {
+                    if (!isAutoRolling && !isRolling) rollBtn.innerText = `COOLDOWN (${(coolDownTimeRemainingMs / 1000).toFixed(2)}s)`;
+                }
+            }
+            if (isAutoRolling && !isRolling && coolDownTimeRemainingMs <= 0) startRollProcess();
+            requestAnimationFrame(gameLoop);
+        }
+        requestAnimationFrame(gameLoop);
+
+        function updateUIStats() {
+            statRebirthEl.innerText = rebirthLevel;
+            statRollsEl.innerText = totalRolls.toLocaleString();
+            statAurbuxEl.innerText = `${totalAurbux.toLocaleString()} ⏣`;
+            statLuckEl.innerText = `${(1.0 + (rebirthLevel * 0.5) + luckPotionBonus).toFixed(1)}x`;
+            document.getElementById("modal-stat-rebirth").innerText = rebirthLevel;
+            document.getElementById("modal-stat-req").innerText = Math.floor(500 * Math.pow(2.5, rebirthLevel));
+        }
+
+        function toggleAutoRoll() {
+            isAutoRolling = !isAutoRolling;
+            autoBtn.innerText = isAutoRolling ? "AUTO: ON" : "AUTO: OFF";
+            if (isAutoRolling) autoBtn.classList.add("active"); else autoBtn.classList.remove("active");
+        }
+
+        function toggleShop(open) { if (open) document.getElementById("shop-modal").classList.add("open"); else document.getElementById("shop-modal").classList.remove("open"); }
+        function handleShopClick() { toggleShop(true); }
+        function toggleRebirthMenu(open) { if (open) document.getElementById("rebirth-modal").classList.add("open"); else document.getElementById("rebirth-modal").classList.remove("open"); }
+        
+        function executeRebirth() {
+            let req = Math.floor(500 * Math.pow(2.5, rebirthLevel));
+            if (totalRolls >= req) {
+                rebirthLevel++;
+                totalRolls = 0;
+                updateUIStats();
+                toggleRebirthMenu(false);
+                alert(`Rebirth successful! You are now Rebirth Level ${rebirthLevel}.`);
+            } else {
+                alert(`You need at least ${req} total rolls to rebirth.`);
+            }
+        }
+
+        function toggleSettings(open) { if (open) document.getElementById("settings-modal").classList.add("open"); else document.getElementById("settings-modal").classList.remove("open"); }
+        function resetSaveData() { localStorage.clear(); location.reload(); }
+    </script>
+</body>
+</html>
