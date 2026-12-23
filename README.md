@@ -1,2 +1,6 @@
 # A-Simple-Rng-Game-REMASTERED
-The new version.
+
+WELCOME TO A SIMPLE RNG GAME!
+
+A Simple But Hard RNG Game
+
