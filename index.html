@@ -153,7 +153,7 @@
             background: rgba(0, 0, 0, 0.25); padding: 8px 12px; border-radius: 8px; font-size: 13px; border-left: 4px solid #64748b;
         }
 
-        /* --- Matrix Cutscene --- */
+        /* --- Matrix & Milestone Cutscene Layers --- */
         #fullscreen-cutscene-layer {
             position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
             z-index: 999; pointer-events: none; display: none; align-items: center; justify-content: center;
@@ -173,24 +173,24 @@
         }
 
         .matrix-rain-column {
-            position: absolute; top: -120px;
+            position: absolute; top: -140vh;
             font-family: 'Courier New', Courier, monospace;
-            font-size: 20px; font-weight: bold; color: #16a34a;
+            font-size: 22px; font-weight: 900; color: #16a34a;
             writing-mode: vertical-rl; text-orientation: upright;
-            white-space: nowrap; opacity: 0.75;
-            animation: fallColumn linear infinite;
-            text-shadow: 0 0 8px #22c55e;
+            white-space: nowrap; opacity: 0.85;
+            animation: fallVerticalColumn linear infinite;
+            text-shadow: 0 0 10px #22c55e, 0 0 20px #15803d;
         }
-        @keyframes fallColumn {
-            0% { transform: translateY(-120vh); }
-            100% { transform: translateY(130vh); }
+        @keyframes fallVerticalColumn {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(240vh); }
         }
 
         .matrix-dark-star {
-            position: relative; z-index: 10; width: 140px; height: 140px;
+            position: relative; z-index: 10; width: 150px; height: 150px;
             background: radial-gradient(circle, #22c55e 0%, #064e3b 60%, #022c14 100%);
             clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
-            box-shadow: 0 0 70px #16a34a, 0 0 140px #052e16;
+            box-shadow: 0 0 80px #16a34a, 0 0 160px #052e16;
             animation: spinMatrixStar 3s linear infinite, pulseStarSize 1s ease-in-out infinite alternate;
         }
         @keyframes spinMatrixStar {
@@ -199,10 +199,25 @@
         }
         @keyframes pulseStarSize {
             0% { filter: brightness(100%); }
-            100% { filter: brightness(160%); }
+            100% { filter: brightness(180%); }
         }
 
-        /* Rig & Aura Viewport Elements */
+        /* Milestone Flash Cutscene overlay for 10k - 50m */
+        #milestone-cutscene-layer {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            z-index: 998; pointer-events: none; display: none; align-items: center; justify-content: center;
+            background: rgba(0, 0, 0, 0.85); opacity: 0; transition: opacity 0.3s ease;
+        }
+        .milestone-star-core {
+            width: 130px; height: 130px; border-radius: 50%;
+            animation: pulseMilestoneStar 0.8s ease-in-out infinite alternate;
+        }
+        @keyframes pulseMilestoneStar {
+            0% { transform: scale(0.8); filter: brightness(1); }
+            100% { transform: scale(1.25); filter: brightness(1.7); }
+        }
+
+        /* --- Ultra-Polished High-Tier Auras --- */
         .rig-container {
             position: relative; width: 260px; height: 380px;
             display: flex; align-items: center; justify-content: center; margin: auto;
@@ -214,27 +229,22 @@
         }
         .aura-effect.active { opacity: 1; transform: scale(1); }
 
-        .aura-common { border: 2px dashed rgba(148, 163, 184, 0.4); box-shadow: 0 0 15px rgba(148, 163, 184, 0.2); animation: spinAura 10s linear infinite; }
-        .aura-uncommon { border: 3px solid rgba(34, 197, 94, 0.6); box-shadow: 0 0 25px rgba(34, 197, 94, 0.4); animation: pulseAura 2s ease-in-out infinite alternate; }
-        .aura-good { background: radial-gradient(circle, rgba(56, 189, 248, 0.2) 0%, transparent 70%); border: 2px solid #38bdf8; box-shadow: 0 0 35px rgba(56, 189, 248, 0.6); }
-        .aura-rare { background: conic-gradient(from 0deg, rgba(168, 85, 247, 0.4), transparent, rgba(168, 85, 247, 0.4)); border-radius: 40%; animation: spinAura 6s linear infinite; }
-        .aura-epic { border: 4px double #ec4899; box-shadow: 0 0 60px rgba(236, 72, 153, 0.8); animation: pulseAura 1.5s ease-in-out infinite alternate; }
-        .aura-legendary { background: radial-gradient(circle, rgba(234, 179, 8, 0.4) 0%, transparent 80%); border: 3px solid #eab308; box-shadow: 0 0 80px rgba(234, 179, 8, 0.9); animation: spinAura 12s linear infinite reverse; }
-        .aura-mythic { background: radial-gradient(circle, rgba(239, 68, 68, 0.5) 0%, transparent 70%); border: 4px dashed #ef4444; box-shadow: 0 0 100px rgba(239, 68, 68, 1); animation: pulseAura 1s ease-in-out infinite alternate; }
-        .aura-transcendent { background: radial-gradient(circle, rgba(6, 182, 212, 0.6) 0%, transparent 80%); border: 3px solid #06b6d4; box-shadow: 0 0 120px rgba(6, 182, 212, 1); animation: spinAura 4s linear infinite; }
-        .aura-celestial { background: radial-gradient(circle, rgba(139, 92, 246, 0.6) 0%, transparent 85%); border: 4px solid #8b5cf6; box-shadow: 0 0 140px rgba(139, 92, 246, 1); animation: pulseAura 2s ease-in-out infinite alternate; }
-        .aura-ethereal { background: conic-gradient(from 0deg, rgba(16, 185, 129, 0.6), rgba(52, 211, 153, 0.2), rgba(16, 185, 129, 0.6)); border-radius: 35%; box-shadow: 0 0 160px rgba(16, 185, 129, 1); animation: spinAura 5s linear infinite; }
-        .aura-sol { background: radial-gradient(circle, rgba(249, 115, 22, 0.8) 0%, transparent 80%); border: 5px solid #f97316; box-shadow: 0 0 180px rgba(249, 115, 22, 1); animation: pulseAura 0.8s ease-in-out infinite alternate; }
-        
-        .aura-matrix {
-            background: radial-gradient(circle, rgba(34, 197, 94, 0.9) 0%, rgba(16, 185, 129, 0.4) 50%, transparent 85%);
-            border: 4px solid #22c55e;
-            box-shadow: 0 0 250px rgba(34, 197, 94, 1), inset 0 0 120px rgba(255, 255, 255, 1);
-            animation: spinAura 6s linear infinite, matrixPulse 1s ease-in-out infinite alternate;
-        }
+        .aura-common { border: 2px dashed rgba(148, 163, 184, 0.4); box-shadow: 0 0 15px rgba(148, 163, 184, 0.2); animation: spinAura 12s linear infinite; }
+        .aura-uncommon { background: radial-gradient(circle, rgba(34, 197, 94, 0.15) 0%, transparent 70%); border: 3px solid #22c55e; box-shadow: 0 0 30px rgba(34, 197, 94, 0.5), inset 0 0 15px rgba(34, 197, 94, 0.3); animation: pulseAura 2.5s ease-in-out infinite alternate; }
+        .aura-good { background: radial-gradient(circle, rgba(56, 189, 248, 0.3) 0%, transparent 70%); border: 3px solid #38bdf8; box-shadow: 0 0 45px rgba(56, 189, 248, 0.7), inset 0 0 20px rgba(56, 189, 248, 0.4); animation: spinAura 8s linear infinite; }
+        .aura-rare { background: conic-gradient(from 0deg, rgba(168, 85, 247, 0.5), transparent, rgba(168, 85, 247, 0.5), transparent); border-radius: 35%; border: 3px solid #a855f7; box-shadow: 0 0 60px rgba(168, 85, 247, 0.8); animation: spinAura 5s linear infinite; }
+        .aura-epic { background: radial-gradient(circle, rgba(236, 72, 153, 0.4) 0%, transparent 75%); border: 4px double #ec4899; box-shadow: 0 0 80px rgba(236, 72, 153, 0.9), inset 0 0 30px rgba(236, 72, 153, 0.5); animation: pulseAura 1.2s ease-in-out infinite alternate; }
+        .aura-legendary { background: radial-gradient(circle, rgba(254, 240, 138, 0.8) 0%, rgba(234, 179, 8, 0.6) 50%, transparent 85%); border: 4px solid #facc15; box-shadow: 0 0 120px rgba(234, 179, 8, 1), 0 0 50px rgba(253, 224, 71, 0.8) inset, 0 0 200px rgba(202, 138, 4, 0.5); animation: spinAura 8s linear infinite reverse, pulseAura 1.2s ease-in-out infinite alternate; }
+        .aura-mythic { background: radial-gradient(circle, rgba(254, 202, 202, 0.9) 0%, rgba(239, 68, 68, 0.7) 45%, rgba(153, 27, 27, 0.6) 80%, transparent 95%); border: 4px dashed #f87171; box-shadow: 0 0 150px rgba(239, 68, 68, 1), 0 0 70px rgba(248, 113, 113, 0.9) inset, 0 0 220px rgba(127, 29, 29, 0.8); animation: pulseAura 0.7s ease-in-out infinite alternate, spinAura 5s linear infinite; }
+        .aura-transcendent { background: conic-gradient(from 0deg, rgba(6, 182, 212, 0.8), rgba(103, 232, 249, 0.4), rgba(14, 116, 144, 0.8), rgba(6, 182, 212, 0.8)); border-radius: 40%; border: 4px solid #22d3ee; box-shadow: 0 0 180px rgba(6, 182, 212, 1), 0 0 80px rgba(165, 243, 252, 1) inset, 0 0 250px rgba(8, 145, 178, 0.9); animation: spinAura 3.5s linear infinite, pulseAura 1s ease-in-out infinite alternate; }
+        .aura-celestial { background: radial-gradient(circle, rgba(221, 214, 254, 0.95) 0%, rgba(139, 92, 246, 0.8) 40%, rgba(76, 29, 149, 0.7) 75%, transparent 95%); border: 5px solid #a78bfa; box-shadow: 0 0 210px rgba(139, 92, 246, 1), 0 0 100px rgba(196, 181, 253, 1) inset, 0 0 300px rgba(91, 33, 182, 0.9); animation: pulseAura 0.9s ease-in-out infinite alternate, spinAura 6s linear infinite reverse; }
+        .aura-ethereal { background: conic-gradient(from 0deg, rgba(16, 185, 129, 0.9), rgba(110, 231, 183, 0.5), rgba(4, 120, 87, 0.9), rgba(52, 211, 153, 0.8), rgba(16, 185, 129, 0.9)); border-radius: 35%; border: 5px solid #34d399; box-shadow: 0 0 240px rgba(16, 185, 129, 1), 0 0 110px rgba(209, 250, 229, 1) inset, 0 0 320px rgba(6, 95, 70, 1); animation: spinAura 4s linear infinite, pulseAura 0.8s ease-in-out infinite alternate; }
+        .aura-sol { background: radial-gradient(circle, #ffffff 0%, rgba(254, 240, 138, 0.95) 30%, rgba(249, 115, 22, 0.9) 65%, rgba(154, 52, 18, 0.8) 85%, transparent 98%); border: 6px solid #fb923c; box-shadow: 0 0 280px rgba(249, 115, 22, 1), 0 0 130px rgba(254, 243, 199, 1) inset, 0 0 380px rgba(194, 65, 12, 1); animation: pulseAura 0.5s ease-in-out infinite alternate, spinAura 2.5s linear infinite; }
+        .aura-matrix { background: radial-gradient(circle, #ffffff 0%, rgba(74, 222, 128, 0.95) 25%, rgba(22, 163, 74, 0.9) 60%, rgba(2, 44, 20, 0.85) 88%, transparent 98%); border: 6px solid #4ade80; box-shadow: 0 0 320px rgba(34, 197, 94, 1), 0 0 150px rgba(187, 247, 208, 1) inset, 0 0 450px rgba(5, 150, 105, 1); animation: spinAura 3s linear infinite, matrixPulse 0.6s ease-in-out infinite alternate; }
+
         @keyframes spinAura { from { transform: rotate(0deg) scale(1); } to { transform: rotate(360deg) scale(1); } }
-        @keyframes pulseAura { 0% { transform: scale(0.95); opacity: 0.7; } 100% { transform: scale(1.1); opacity: 1; } }
-        @keyframes matrixPulse { 0% { filter: brightness(1); } 100% { filter: brightness(1.6); } }
+        @keyframes pulseAura { 0% { transform: scale(0.90); opacity: 0.75; } 100% { transform: scale(1.15); opacity: 1; } }
+        @keyframes matrixPulse { 0% { filter: brightness(1) contrast(1); } 100% { filter: brightness(1.9) contrast(1.3); } }
 
         /* Roblox Rig CSS Art */
         .roblox-rig { position: relative; width: 120px; height: 220px; z-index: 2; animation: floatRig 3s ease-in-out infinite; }
@@ -282,6 +292,15 @@
         .buy-btn:disabled { background: #475569; cursor: not-allowed; }
         .modal-action-btn { background: linear-gradient(135deg, #ec4899, #be185d); color: white; border: none; width: 100%; padding: 14px; font-size: 15px; font-weight: 700; border-radius: 10px; cursor: pointer; }
         .reset-btn { background: linear-gradient(135deg, #ef4444, #b91c1c); color: white; border: none; width: 100%; padding: 12px; font-size: 14px; font-weight: 700; border-radius: 10px; cursor: pointer; }
+        
+        .debug-input {
+            width: 100%; padding: 10px; background: rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 8px; color: white; font-size: 14px; margin-top: 4px;
+        }
+        .debug-select {
+            width: 100%; padding: 10px; background: #0f111a; border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 8px; color: white; font-size: 14px; margin-top: 4px; cursor: pointer;
+        }
     </style>
 </head>
 <body id="game-body">
@@ -289,12 +308,17 @@
     <div class="bg-canvas"></div>
     <div class="ambient-glow"></div>
 
-    <!-- Cinematic Cutscene Container -->
+    <!-- Matrix Cinematic Cutscene Layer -->
     <div id="fullscreen-cutscene-layer">
         <div id="cs-matrix-box" class="cs-matrix-cinematic">
             <div class="matrix-digital-rain-container" id="matrix-rain-container"></div>
             <div class="matrix-dark-star"></div>
         </div>
+    </div>
+
+    <!-- Milestone Flash Cutscene Layer (10k - 50m) -->
+    <div id="milestone-cutscene-layer">
+        <div id="milestone-star-core" class="milestone-star-core"></div>
     </div>
 
     <!-- Welcome Menu Screen -->
@@ -405,23 +429,33 @@
         </div>
     </div>
 
-    <!-- Debug Panel Modal -->
+    <!-- Full Featured Debug Panel Modal -->
     <div class="modal-overlay" id="debug-panel-modal">
         <div class="modal-content">
             <div class="modal-header">
                 <h2>🛠️ Developer Debug Panel</h2>
                 <button class="close-btn" onclick="closeDebugPanelModal()">✕</button>
             </div>
-            <div class="shop-items-list">
-                <div class="shop-card">
-                    <div><strong>Add Currency</strong><br><small style="color: var(--text-sub);">Give +10,000 Aurbux</small></div>
-                    <button class="buy-btn" onclick="debugAddAurbux()">Add ⏣</button>
+            <div class="stats-box">
+                <div style="margin-bottom: 10px;">
+                    <label style="font-size: 12px; color: var(--text-sub);">Aurbux Balance:</label>
+                    <input type="number" id="debug-aurbux-input" class="debug-input">
                 </div>
-                <div class="shop-card">
-                    <div><strong>Matrix Cutscene</strong><br><small style="color: var(--text-sub);">Force trigger cinematic</small></div>
-                    <button class="buy-btn" onclick="debugTriggerMatrix()">Trigger</button>
+                <div style="margin-bottom: 10px;">
+                    <label style="font-size: 12px; color: var(--text-sub);">Luck Multiplier Bonus:</label>
+                    <input type="number" step="0.5" id="debug-luck-input" class="debug-input">
+                </div>
+                <div style="margin-bottom: 10px;">
+                    <label style="font-size: 12px; color: var(--text-sub);">Roll Cooldown (Seconds):</label>
+                    <input type="number" step="0.1" id="debug-speed-input" class="debug-input">
+                </div>
+                <div style="margin-bottom: 15px;">
+                    <label style="font-size: 12px; color: var(--text-sub);">Force Roll Specific Aura:</label>
+                    <select id="debug-aura-select" class="debug-select"></select>
                 </div>
             </div>
+            <button class="modal-action-btn" onclick="applyDebugChanges()">APPLY & SAVE CHANGES</button>
+            <button class="buy-btn" style="width:100%; margin-top: 8px; padding: 12px;" onclick="debugTriggerMatrix()">⚡ Force Trigger Matrix Cutscene</button>
         </div>
     </div>
 
@@ -442,6 +476,13 @@
                 gain.gain.setValueAtTime(0.04, audioCtx.currentTime);
                 gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.03);
                 osc.start(); osc.stop(audioCtx.currentTime + 0.03);
+            } else if (type === 'milestone') {
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(300, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(600, audioCtx.currentTime + 1.5);
+                gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 1.5);
+                osc.start(); osc.stop(audioCtx.currentTime + 1.5);
             } else if (type === 'matrix') {
                 osc.type = 'sawtooth';
                 osc.frequency.setValueAtTime(100, audioCtx.currentTime);
@@ -476,6 +517,7 @@
         let activeSpeedCd = 1.0, speedTimerMs = 0, activeSpeedPotionName = "Normal";
         let isAutoRolling = false, isRolling = false, coolDownTimeRemainingMs = 0;
         let bestRarityIndex = -1, currentDisplayedAuraName = "";
+        let forcedDebugAuraIndex = -1;
         const unlockedAuras = {};
 
         const gameBody = document.getElementById("game-body");
@@ -493,6 +535,7 @@
         const rollBtn = document.getElementById("roll-btn");
         const autoBtn = document.getElementById("auto-btn");
         const welcomeScreen = document.getElementById("welcome-screen");
+        const debugAuraSelect = document.getElementById("debug-aura-select");
 
         auras.forEach((aura, index) => {
             const row = document.createElement("div");
@@ -500,6 +543,11 @@
             row.style.borderLeftColor = aura.color;
             row.innerHTML = `<span>${aura.name} (1 in ${aura.chance.toLocaleString()})</span><span id="inv-count-${index}">0</span>`;
             inventoryEl.appendChild(row);
+
+            const opt = document.createElement("option");
+            opt.value = index;
+            opt.innerText = `${aura.name} (1 in ${aura.chance.toLocaleString()})`;
+            debugAuraSelect.appendChild(opt);
         });
 
         function renderShopItems() {
@@ -557,7 +605,13 @@
             isRolling = true; rollBtn.disabled = true;
             totalRolls++; updateUIStats();
             
-            const finalResult = Math.random() < 0.05 ? { aura: auras[11], index: 11 } : getRandomAura();
+            let finalResult;
+            if (forcedDebugAuraIndex !== -1) {
+                finalResult = { aura: auras[forcedDebugAuraIndex], index: forcedDebugAuraIndex };
+                forcedDebugAuraIndex = -1;
+            } else {
+                finalResult = Math.random() < 0.05 ? { aura: auras[11], index: 11 } : getRandomAura();
+            }
 
             let counter = 0, maxCycles = 10;
             const slotInterval = setInterval(() => {
@@ -600,14 +654,37 @@
             totalAurbux += aura.aurbux;
             statAurbuxEl.innerText = `${totalAurbux.toLocaleString()} ⏣`;
 
-            if (aura.name === "Matrix") {
+            // Trigger cutscenes based on rarity tier (10k+ to 50m vs 100m Matrix)
+            if (index === 11) {
                 triggerMatrixCinematicCutscene(aura, () => completeRollFinalization(aura, index));
+            } else if (index >= 5 && index <= 10) {
+                triggerMilestoneCutscene(aura, () => completeRollFinalization(aura, index));
             } else {
                 auraEffectEl.className = "aura-effect active " + aura.class;
                 completeRollFinalization(aura, index);
             }
         }
 
+        // --- Milestone Cutscene (10k - 50m) ---
+        function triggerMilestoneCutscene(aura, callback) {
+            playSound('milestone');
+            const layer = document.getElementById("milestone-cutscene-layer");
+            const starCore = document.getElementById("milestone-star-core");
+
+            layer.style.display = "flex";
+            layer.style.opacity = "1";
+            starCore.style.background = `radial-gradient(circle, #ffffff 0%, ${aura.color} 60%, transparent 100%)`;
+            starCore.style.boxShadow = `0 0 100px ${aura.color}`;
+
+            setTimeout(() => {
+                layer.style.opacity = "0";
+                layer.style.display = "none";
+                auraEffectEl.className = "aura-effect active " + aura.class;
+                if (callback) callback();
+            }, 1800);
+        }
+
+        // --- Matrix Cinematic Cutscene (100m) ---
         function triggerMatrixCinematicCutscene(aura, callback) {
             playSound('matrix');
             const fsLayer = document.getElementById("fullscreen-cutscene-layer");
@@ -618,16 +695,16 @@
             matrixBox.style.opacity = "1";
 
             rainContainer.innerHTML = "";
-            const columnCount = 35;
+            const columnCount = 40;
             for (let i = 0; i < columnCount; i++) {
                 const col = document.createElement("div");
                 col.className = "matrix-rain-column";
-                col.style.left = (i * (100 / columnCount) + (Math.random() * 2)) + "%";
-                col.style.animationDuration = (1.2 + Math.random() * 1.8) + "s";
-                col.style.animationDelay = (Math.random() * 1.5) + "s";
+                col.style.left = (i * (100 / columnCount) + (Math.random() * 1.5)) + "%";
+                col.style.animationDuration = (1.0 + Math.random() * 1.5) + "s";
+                col.style.animationDelay = (Math.random() * 1.2) + "s";
 
                 let stripText = "";
-                const length = 14 + Math.floor(Math.random() * 12);
+                const length = 18 + Math.floor(Math.random() * 10);
                 for (let j = 0; j < length; j++) {
                     stripText += Math.floor(Math.random() * 10) + "\n";
                 }
@@ -721,7 +798,7 @@
         function toggleSettings(open) { if (open) document.getElementById("settings-modal").classList.add("open"); else document.getElementById("settings-modal").classList.remove("open"); }
         function resetSaveData() { localStorage.clear(); location.reload(); }
 
-        // --- Styled Debug Panel Trigger (Ctrl + A, Passcode: 202021) ---
+        // --- Styled Debug Panel Triggers & Handlers ---
         window.addEventListener('keydown', (e) => {
             if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'a') {
                 e.preventDefault();
@@ -738,6 +815,9 @@
             const val = document.getElementById("debug-pass-input").value;
             if (val === "202021") {
                 closeDebugPassModal();
+                document.getElementById("debug-aurbux-input").value = totalAurbux;
+                document.getElementById("debug-luck-input").value = luckPotionBonus;
+                document.getElementById("debug-speed-input").value = activeSpeedCd;
                 document.getElementById("debug-panel-modal").classList.add("open");
             } else {
                 alert("Incorrect Passcode!");
@@ -748,10 +828,15 @@
             document.getElementById("debug-panel-modal").classList.remove("open");
         }
 
-        function debugAddAurbux() {
-            totalAurbux += 10000;
+        function applyDebugChanges() {
+            totalAurbux = parseInt(document.getElementById("debug-aurbux-input").value) || totalAurbux;
+            luckPotionBonus = parseFloat(document.getElementById("debug-luck-input").value) || luckPotionBonus;
+            activeSpeedCd = parseFloat(document.getElementById("debug-speed-input").value) || activeSpeedCd;
+            forcedDebugAuraIndex = parseInt(document.getElementById("debug-aura-select").value);
+            
             updateUIStats();
-            alert("Added 10,000 Aurbux!");
+            closeDebugPanelModal();
+            alert("Debug settings applied successfully! Your next roll will yield the selected aura.");
         }
 
         function debugTriggerMatrix() {
